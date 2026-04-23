@@ -7,15 +7,15 @@
 			"swiperList":[
 				{
 					"id":"01",
-					"imgUrl":"https://wangqt2020.gitee.io/vue-qunaer-website/img/swiper1.jpg"
+					"imgUrl":"./img/swiper1.jpg"
 				},
 				{
 					"id":"02",
-					"imgUrl":"https://wangqt2020.gitee.io/vue-qunaer-website/img/swiper2.jpg"
+					"imgUrl":"./img/swiper2.jpg"
 				},
 				{
 					"id":"03",
-					"imgUrl":"https://wangqt2020.gitee.io/vue-qunaer-website/img/swiper3.jpg"
+					"imgUrl":"./img/swiper3.jpg"
 				}
 			],
 			"iconsList":[
@@ -146,15 +146,15 @@
 			"swiperList":[
 				{
 					"id":"01",
-					"imgUrl":"https://wangqt2020.gitee.io/vue-qunaer-website/img/swiper3.jpg"
+					"imgUrl":"./img/swiper3.jpg"
 				},
 				{
 					"id":"02",
-					"imgUrl":"https://wangqt2020.gitee.io/vue-qunaer-website/img/swiper2.jpg"
+					"imgUrl":"./img/swiper2.jpg"
 				},
 				{
 					"id":"03",
-					"imgUrl":"https://wangqt2020.gitee.io/vue-qunaer-website/img/swiper1.jpg"
+					"imgUrl":"./img/swiper1.jpg"
 				}
 			],
 			"iconsList":[
