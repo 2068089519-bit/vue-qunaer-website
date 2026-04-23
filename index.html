@@ -787,98 +787,87 @@ function addSearchBar() {
 // 隐藏不需要的按钮
 function hideUnwantedButtons() {
     setTimeout(() => {
-        const observer = new MutationObserver(() => {
-            // 隐藏"定位失败"按钮
-            const locationBtns = document.querySelectorAll('a, div, span');
-            locationBtns.forEach(btn => {
-                if (btn.textContent && btn.textContent.includes('定位失败')) {
-                    btn.style.display = 'none';
-                    // 同时隐藏其父容器
-                    if (btn.parentElement) {
-                        const parent = btn.parentElement;
-                        // 如果是location组件的一部分
-                        if (parent.querySelector('[class*="location"]') || 
-                            parent.innerHTML.includes('玩水季')) {
-                            // 找到包含这两个按钮的容器并修改
-                            const allChildren = parent.querySelectorAll('*');
-                            allChildren.forEach(child => {
-                                if (child.textContent && (child.textContent.includes('定位失败') || child.textContent.includes('玩水季'))) {
-                                    child.style.display = 'none';
-                                }
-                            });
-                        }
-                    }
+        const allElements = document.querySelectorAll('a, div, span');
+        
+        allElements.forEach(el => {
+            if (el.id === 'app1' || el.id === 'app') return;
+            
+            const text = el.textContent || '';
+            
+            if (text.includes('定位失败') || text.includes('玩水季')) {
+                const children = el.children;
+                if (children.length === 0 || 
+                    (children.length === 1 && (children[0].tagName === 'SPAN' || children[0].tagName === 'A'))) {
+                    el.style.display = 'none';
                 }
-                if (btn.textContent && btn.textContent.includes('玩水季')) {
-                    btn.style.display = 'none';
-                }
-            });
-
-            // 美化"全部榜单"按钮
-            const allRankBtns = document.querySelectorAll('a, div, span');
-            allRankBtns.forEach(btn => {
-                if (btn.textContent && btn.textContent.includes('全部榜单')) {
-                    btn.classList.add('all-rank-btn');
-                    btn.style.cursor = 'pointer';
-                    btn.onclick = function(e) {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        showRankPage();
-                    };
-                }
-            });
+            }
+            
+            if (text.includes('全部榜单') && !el.classList.contains('all-rank-btn')) {
+                el.classList.add('all-rank-btn');
+                el.style.cursor = 'pointer';
+                el.onclick = function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    showRankPage();
+                };
+            }
         });
-
-        observer.observe(document.body, { childList: true, subtree: true });
-    }, 500);
+    }, 1000);
 }
 
 // 添加轮播图
 function addSwiper() {
-    const searchWrapper = document.querySelector('.search-wrapper');
-    if (!searchWrapper) {
-        setTimeout(addSwiper, 500);
-        return;
-    }
-
-    // 移除原有的swiper（如果存在）
-    const oldSwipers = document.querySelectorAll('.swiper-container');
-    oldSwipers.forEach(s => {
-        const parent = s.parentElement;
-        if (parent && parent.tagName !== 'BODY') {
-            parent.style.display = 'none';
+    let swiperRetries = 0;
+    const maxSwiperRetries = 10;
+    
+    function tryAddSwiper() {
+        const searchWrapper = document.querySelector('.search-wrapper');
+        if (!searchWrapper) {
+            swiperRetries++;
+            if (swiperRetries < maxSwiperRetries) {
+                setTimeout(tryAddSwiper, 500);
+            }
+            return;
         }
-    });
 
-    const swiper = document.createElement('div');
-    swiper.className = 'custom-swiper';
-    swiper.innerHTML = `
-        <div class="swiper-wrapper" id="swiper-wrapper">
-            <div class="swiper-slide"><img src="./img/swiper1.jpg" alt="轮播图1"></div>
-            <div class="swiper-slide"><img src="./img/swiper2.jpg" alt="轮播图2"></div>
-            <div class="swiper-slide"><img src="./img/swiper3.jpg" alt="轮播图3"></div>
-        </div>
-        <div class="swiper-pagination" id="swiper-pagination">
-            <span class="swiper-dot active" data-index="0"></span>
-            <span class="swiper-dot" data-index="1"></span>
-            <span class="swiper-dot" data-index="2"></span>
-        </div>
-    `;
-
-    searchWrapper.parentNode.insertBefore(swiper, searchWrapper.nextSibling);
-
-    // 绑定轮播图点击事件
-    const dots = document.querySelectorAll('.swiper-dot');
-    dots.forEach(dot => {
-        dot.addEventListener('click', function() {
-            const index = parseInt(this.getAttribute('data-index'));
-            swiperIndex = index;
-            updateSwiper();
+        const oldSwipers = document.querySelectorAll('.swiper-container');
+        oldSwipers.forEach(s => {
+            const parent = s.parentElement;
+            if (parent && parent.tagName !== 'BODY') {
+                parent.style.display = 'none';
+            }
         });
-    });
 
-    // 启动自动轮播
-    startSwiper();
+        const swiper = document.createElement('div');
+        swiper.className = 'custom-swiper';
+        swiper.innerHTML = `
+            <div class="swiper-wrapper" id="swiper-wrapper">
+                <div class="swiper-slide"><img src="./img/swiper1.jpg" alt="轮播图1"></div>
+                <div class="swiper-slide"><img src="./img/swiper2.jpg" alt="轮播图2"></div>
+                <div class="swiper-slide"><img src="./img/swiper3.jpg" alt="轮播图3"></div>
+            </div>
+            <div class="swiper-pagination" id="swiper-pagination">
+                <span class="swiper-dot active" data-index="0"></span>
+                <span class="swiper-dot" data-index="1"></span>
+                <span class="swiper-dot" data-index="2"></span>
+            </div>
+        `;
+
+        searchWrapper.parentNode.insertBefore(swiper, searchWrapper.nextSibling);
+
+        const dots = document.querySelectorAll('.swiper-dot');
+        dots.forEach(dot => {
+            dot.addEventListener('click', function() {
+                const index = parseInt(this.getAttribute('data-index'));
+                swiperIndex = index;
+                updateSwiper();
+            });
+        });
+
+        startSwiper();
+    }
+    
+    tryAddSwiper();
 }
 
 // 更新轮播图显示
@@ -913,16 +902,20 @@ function startSwiper() {
 
 // 添加旅游方案
 function addTravelPlans() {
-    setTimeout(() => {
-        // 找到"猜你喜欢"区域
+    let travelRetries = 0;
+    const maxTravelRetries = 10;
+    
+    function tryAddTravelPlans() {
         const likeSection = document.querySelector('[class*="like"]');
         
         if (!likeSection) {
-            setTimeout(addTravelPlans, 1000);
+            travelRetries++;
+            if (travelRetries < maxTravelRetries) {
+                setTimeout(tryAddTravelPlans, 1000);
+            }
             return;
         }
 
-        // 检查是否已添加
         if (document.querySelector('.travel-section')) return;
 
         const travelSection = document.createElement('div');
@@ -952,9 +945,10 @@ function addTravelPlans() {
             </div>
         `;
 
-        // 插入到"猜你喜欢"之后
         likeSection.parentNode.insertBefore(travelSection, likeSection.nextSibling);
-    }, 1500);
+    }
+    
+    setTimeout(tryAddTravelPlans, 1500);
 }
 
 // 添加全部榜单页面
@@ -1016,21 +1010,25 @@ function addAllRankPage() {
 
 // 显示榜单页面
 function showRankPage() {
-    const app = document.getElementById('app1');
     const rankPage = document.getElementById('rank-page');
     
-    if (app) {
-        const children = app.children;
-        for (let i = 0; i < children.length; i++) {
-            if (children[i].id !== 'rank-page') {
-                children[i].style.display = 'none';
-            }
-        }
+    if (!rankPage) {
+        console.log('rank-page 不存在，不执行隐藏操作');
+        return;
     }
     
-    if (rankPage) {
-        rankPage.classList.add('show');
+    const app = document.getElementById('app1');
+    
+    if (app) {
+        const children = Array.from(app.children);
+        children.forEach(child => {
+            if (child.id !== 'rank-page') {
+                child.style.display = 'none';
+            }
+        });
     }
+    
+    rankPage.classList.add('show');
 }
 
 // 隐藏榜单页面
